@@ -35,7 +35,6 @@
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     }
 
-    /* Aurora ambient background */
     .aurora {
       position: fixed;
       inset: -25%;
@@ -160,40 +159,36 @@
       letter-spacing: 0.22em;
       text-transform: uppercase;
       color: rgba(214, 198, 255, 0.72);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       transition: opacity 0.6s ease;
     }
 
-    /* Breathing Orb */
+    /* Center visual slot: Orb -> Tied Flowers */
+    .center-slot {
+      position: relative;
+      width: 220px;
+      height: 205px;
+      display: grid;
+      place-items: center;
+      margin: 0 0 26px;
+      user-select: none;
+    }
+
     .orb-wrap {
       position: relative;
       width: 170px;
       height: 170px;
       display: grid;
       place-items: center;
-      margin: 6px 0 34px;
       cursor: pointer;
-      user-select: none;
-      transition: opacity 0.6s ease, transform 0.6s ease;
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(.34,1.56,.64,1);
     }
 
-    .orb-wrap.ended {
-      cursor: default;
-    }
-
-    .orb-wrap.ended .orb {
-      animation: none;
-      transform: scale(1.04);
-      box-shadow:
-        0 0 65px rgba(206, 182, 255, 0.8),
-        0 0 130px rgba(124, 82, 214, 0.45),
-        inset 0 0 28px rgba(255, 255, 255, 0.75);
-    }
-
-    .orb-wrap.ended .orb-ring {
-      animation: none;
-      transform: scale(1.08);
-      opacity: 0.55;
+    .orb-wrap.hide {
+      opacity: 0;
+      transform: scale(0.45);
+      pointer-events: none;
+      position: absolute;
     }
 
     .orb-ring {
@@ -223,14 +218,14 @@
       transition: transform 0.25s cubic-bezier(.22,1,.36,1), box-shadow 0.35s ease;
     }
 
-    .orb-wrap:not(.ended):hover .orb {
+    .orb-wrap:hover .orb {
       box-shadow:
         0 0 55px rgba(196, 168, 255, 0.72),
         0 0 110px rgba(124, 82, 214, 0.48),
         inset 0 0 26px rgba(255, 255, 255, 0.7);
     }
 
-    .orb-wrap:not(.ended):active .orb {
+    .orb-wrap:active .orb {
       transform: scale(0.92);
     }
 
@@ -259,9 +254,83 @@
       100% { transform: scale(2.6); opacity: 0; }
     }
 
+    /* Tied Flower Bundle (pop-in reveal, no static sway) */
+    .flowers-svg {
+      position: absolute;
+      width: 215px;
+      height: 205px;
+      opacity: 0;
+      pointer-events: none;
+      filter: drop-shadow(0 12px 28px rgba(157, 123, 244, 0.34));
+    }
+
+    .flowers-svg.show {
+      opacity: 1;
+    }
+
+    .stem-pop {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      transform: scaleY(0);
+      opacity: 0;
+    }
+
+    .flowers-svg.show .stem-pop {
+      animation: stemGrow 0.55s cubic-bezier(.22,1,.36,1) forwards;
+    }
+
+    .flowers-svg.show .stem-pop.d1 { animation-delay: 0.08s; }
+    .flowers-svg.show .stem-pop.d2 { animation-delay: 0.16s; }
+    .flowers-svg.show .stem-pop.d3 { animation-delay: 0.24s; }
+
+    @keyframes stemGrow {
+      0% { transform: scaleY(0); opacity: 0; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+
+    .bloom-pop {
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0) rotate(-18deg);
+      opacity: 0;
+    }
+
+    .flowers-svg.show .bloom-pop {
+      animation: cutePop 0.65s cubic-bezier(.34,1.65,.64,1) forwards;
+    }
+
+    .flowers-svg.show .bloom-pop.p1 { animation-delay: 0.28s; }
+    .flowers-svg.show .bloom-pop.p2 { animation-delay: 0.38s; }
+    .flowers-svg.show .bloom-pop.p3 { animation-delay: 0.48s; }
+    .flowers-svg.show .bloom-pop.p4 { animation-delay: 0.58s; }
+    .flowers-svg.show .bloom-pop.p5 { animation-delay: 0.68s; }
+    .flowers-svg.show .bloom-pop.p6 { animation-delay: 0.78s; }
+
+    @keyframes cutePop {
+      0% { transform: scale(0) rotate(-22deg); opacity: 0; }
+      65% { transform: scale(1.14) rotate(5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .ribbon-pop {
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0.2);
+      opacity: 0;
+    }
+
+    .flowers-svg.show .ribbon-pop {
+      animation: ribbonAppear 0.5s cubic-bezier(.34,1.6,.64,1) 0.52s forwards;
+    }
+
+    @keyframes ribbonAppear {
+      0% { transform: scale(0.2); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
     .message-box {
       max-width: 560px;
-      min-height: 132px;
+      min-height: 126px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -277,10 +346,10 @@
 
     .headline {
       font-family: "Instrument Serif", Georgia, serif;
-      font-size: clamp(30px, 6vw, 48px);
+      font-size: clamp(30px, 6vw, 46px);
       font-weight: 400;
       line-height: 1.18;
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       letter-spacing: -0.01em;
       text-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
     }
@@ -296,11 +365,11 @@
       color: var(--text-soft);
       font-weight: 300;
       margin: 0;
-      max-width: 450px;
+      max-width: 460px;
     }
 
     .actions {
-      margin-top: 32px;
+      margin-top: 26px;
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
@@ -400,10 +469,96 @@
   <main class="stage">
     <div class="eyebrow" id="eyebrow">Untuk Miranda</div>
 
-    <div class="orb-wrap" id="orb" role="button" aria-label="Sentuh untuk pesan berikutnya">
-      <div class="orb-ring"></div>
-      <div class="orb-ring two"></div>
-      <div class="orb"></div>
+    <div class="center-slot">
+      <div class="orb-wrap" id="orb" role="button" aria-label="Sentuh untuk pesan berikutnya">
+        <div class="orb-ring"></div>
+        <div class="orb-ring two"></div>
+        <div class="orb"></div>
+      </div>
+
+      <!-- Tied Orchid + White Lily stems (no bouquet wrapper) -->
+      <svg class="flowers-svg" id="flowersSvg" viewBox="0 0 220 210" fill="none" aria-hidden="true">
+        <!-- Stems tied together -->
+        <g class="stem-pop d1" stroke="#85c49c" stroke-width="3.6" stroke-linecap="round">
+          <path d="M110 125 C90 154, 78 176, 70 196" />
+          <path d="M110 125 C130 154, 142 176, 150 196" />
+        </g>
+        <g class="stem-pop d2" stroke="#9ad4ae" stroke-width="3.8" stroke-linecap="round">
+          <path d="M110 125 C102 156, 98 178, 96 198" />
+          <path d="M110 125 C118 156, 122 178, 124 198" />
+        </g>
+        <g class="stem-pop d3" stroke="#76b58d" stroke-width="3.5" stroke-linecap="round">
+          <path d="M110 125 C104 94, 86 68, 66 52" />
+          <path d="M110 125 C112 88, 112 58, 110 34" />
+          <path d="M110 125 C118 94, 136 68, 156 54" />
+        </g>
+
+        <!-- Leaves -->
+        <g class="bloom-pop p1">
+          <path d="M88 130 C64 124, 52 108, 54 95 C72 100, 84 114, 88 130 Z" fill="#6ca883" />
+          <path d="M132 130 C156 124, 168 108, 166 95 C148 100, 136 114, 132 130 Z" fill="#6ca883" />
+        </g>
+
+        <!-- White Lily (center) -->
+        <g class="bloom-pop p2" transform="translate(110, 48)">
+          <path d="M0 -34 C12 -20, 14 -6, 0 4 C-14 -6, -12 -20, 0 -34 Z" fill="#ffffff" />
+          <path d="M29 -12 C22 2, 10 8, 0 2 C6 -12, 18 -18, 29 -12 Z" fill="#f7f4ff" />
+          <path d="M-29 -12 C-22 2, -10 8, 0 2 C-6 -12, -18 -18, -29 -12 Z" fill="#f7f4ff" />
+          <path d="M19 22 C8 18, 2 10, 0 1 C12 2, 20 10, 19 22 Z" fill="#ede7ff" />
+          <path d="M-19 22 C-8 18, -2 10, 0 1 C-12 2, -20 10, -19 22 Z" fill="#ede7ff" />
+          <circle cx="0" cy="-1" r="5" fill="#f2c96b" />
+          <circle cx="-6" cy="-9" r="1.8" fill="#d99b38" />
+          <circle cx="6" cy="-9" r="1.8" fill="#d99b38" />
+          <circle cx="0" cy="-13" r="1.8" fill="#d99b38" />
+        </g>
+
+        <!-- Purple Orchid (left) -->
+        <g class="bloom-pop p3" transform="translate(64, 72)">
+          <ellipse cx="0" cy="-18" rx="9" ry="14" fill="#b794f6" />
+          <ellipse cx="17" cy="-6" rx="13" ry="8.5" transform="rotate(14 17 -6)" fill="#a57ef0" />
+          <ellipse cx="-17" cy="-6" rx="13" ry="8.5" transform="rotate(-14 -17 -6)" fill="#a57ef0" />
+          <ellipse cx="11" cy="14" rx="12" ry="7.5" transform="rotate(38 11 14)" fill="#9168e3" />
+          <ellipse cx="-11" cy="14" rx="12" ry="7.5" transform="rotate(-38 -11 14)" fill="#9168e3" />
+          <circle cx="0" cy="0" r="6.5" fill="#f5e6ff" />
+          <circle cx="0" cy="0" r="3" fill="#6b3fa0" />
+        </g>
+
+        <!-- Purple Orchid (right) -->
+        <g class="bloom-pop p4" transform="translate(156, 74)">
+          <ellipse cx="0" cy="-18" rx="9" ry="14" fill="#b794f6" />
+          <ellipse cx="17" cy="-6" rx="13" ry="8.5" transform="rotate(14 17 -6)" fill="#a57ef0" />
+          <ellipse cx="-17" cy="-6" rx="13" ry="8.5" transform="rotate(-14 -17 -6)" fill="#a57ef0" />
+          <ellipse cx="11" cy="14" rx="12" ry="7.5" transform="rotate(38 11 14)" fill="#9168e3" />
+          <ellipse cx="-11" cy="14" rx="12" ry="7.5" transform="rotate(-38 -11 14)" fill="#9168e3" />
+          <circle cx="0" cy="0" r="6.5" fill="#f5e6ff" />
+          <circle cx="0" cy="0" r="3" fill="#6b3fa0" />
+        </g>
+
+        <!-- Mini White Lily (lower left) -->
+        <g class="bloom-pop p5" transform="translate(84, 108) scale(0.68)">
+          <path d="M0 -30 C11 -18, 12 -5, 0 4 C-12 -5, -11 -18, 0 -30 Z" fill="#ffffff" />
+          <path d="M26 -10 C19 2, 9 7, 0 2 C5 -10, 16 -16, 26 -10 Z" fill="#f5f0ff" />
+          <path d="M-26 -10 C-19 2, -9 7, 0 2 C-5 -10, -16 -16, -26 -10 Z" fill="#f5f0ff" />
+          <circle cx="0" cy="-1" r="5" fill="#f2c96b" />
+        </g>
+
+        <!-- Mini Purple Orchid (lower right) -->
+        <g class="bloom-pop p6" transform="translate(136, 110) scale(0.68)">
+          <ellipse cx="0" cy="-16" rx="8.5" ry="13" fill="#c3a4ff" />
+          <ellipse cx="16" cy="-5" rx="12" ry="8" fill="#a57ef0" />
+          <ellipse cx="-16" cy="-5" rx="12" ry="8" fill="#a57ef0" />
+          <circle cx="0" cy="0" r="5.5" fill="#f5e6ff" />
+          <circle cx="0" cy="0" r="2.5" fill="#6b3fa0" />
+        </g>
+
+        <!-- Simple twine/ribbon tying the stems -->
+        <g class="ribbon-pop">
+          <path d="M95 148 Q110 155 125 148" stroke="#e9d8ff" stroke-width="5.5" stroke-linecap="round" />
+          <path d="M108 152 L96 168" stroke="#d8beff" stroke-width="3.2" stroke-linecap="round" />
+          <path d="M112 152 L124 168" stroke="#d8beff" stroke-width="3.2" stroke-linecap="round" />
+          <circle cx="110" cy="151" r="4.5" fill="#f4ebff" />
+        </g>
+      </svg>
     </div>
 
     <div class="message-box" id="messageBox">
@@ -428,20 +583,20 @@
       },
       {
         eyebrow: "Satu pengingat kecil",
-        headline: "Pelan bukan berarti <em>tertinggal.</em>",
-        subline: "Langkah kecil yang tetap kamu jaga jauh lebih berarti daripada memaksakan diri sampai lelah.",
+        headline: "You're Doing <em>Great Today.</em>",
+        subline: "KAMU SUDH LAKUKAN YANG TERBAIK TUK DIRIMU HARI NI MEER :D",
         hint: "Lanjut pelan-pelan"
       },
       {
         eyebrow: "Biar bahumu sedikit ringan",
-        headline: "Lelahmu itu <em>valid.</em>",
-        subline: "Kamu sudah melewati banyak hal yang tidak selalu terlihat orang lain. Itu patut dihargai.",
-        hint: "Dengarkan satu lagi"
+        headline: "Istirahatkan <em>Dirimu.</em>",
+        subline: "Kamu sudh melalui hari-hari yang sulit dan mengambil langkah dalam hidup. Jadi, istirahatkan sja dulu yya :3",
+        hint: "Buka pesan terakhir"
       },
       {
         eyebrow: "Penutup untuk hari ini",
         headline: "Semangat ya, <em>Miranda.</em>",
-        subline: "Kamu udah berjuang dan bertahan sejauh ini kok hari ini. Cukup simpan tenaganya—halaman ini berhenti di sini.",
+        subline: "Kamu sudh berjuang dan bertahan sejauh ini kok hari ini. Cukup simpan yya tenaganya. Here's the flower 4u :3.",
         hint: "Selesai untuk hari ini",
         isFinal: true
       }
@@ -460,6 +615,7 @@
     const nextBtn = document.getElementById("nextBtn");
     const messageBox = document.getElementById("messageBox");
     const orb = document.getElementById("orb");
+    const flowersSvg = document.getElementById("flowersSvg");
     const dotsWrap = document.getElementById("dots");
     const soundToggle = document.getElementById("soundToggle");
     const soundLabel = document.getElementById("soundLabel");
@@ -579,7 +735,7 @@
       const isFinalStep = nextIndex >= moments.length - 1;
 
       spawnRipple();
-      spawnSparks(x, y, isFinalStep ? 22 : 12);
+      spawnSparks(x, y, isFinalStep ? 24 : 12);
 
       current = Math.min(nextIndex, moments.length - 1);
       playChime(current, isFinalStep);
@@ -598,9 +754,10 @@
 
         if (m.isFinal) {
           finished = true;
-          orb.classList.add("ended");
+          orb.classList.add("hide");
           orb.setAttribute("aria-disabled", "true");
           nextBtn.disabled = true;
+          requestAnimationFrame(() => flowersSvg.classList.add("show"));
         }
 
         messageBox.classList.remove("out");
