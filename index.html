@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ruang Tenang</title>
+  <title>Untuk Miranda</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -13,7 +13,6 @@
       --bg-mid: #1f1336;
       --purple-1: #9d7bf4;
       --purple-2: #c8b6ff;
-      --purple-3: #6c4ab6;
       --text-main: #f6f2ff;
       --text-soft: rgba(235, 224, 255, 0.72);
       --glass: rgba(255, 255, 255, 0.06);
@@ -92,7 +91,6 @@
       100% { transform: translate(-5vw, 5vh) scale(0.95); }
     }
 
-    /* Particle canvas */
     canvas#particles {
       position: fixed;
       inset: 0;
@@ -102,7 +100,6 @@
       z-index: 1;
     }
 
-    /* Sound toggle */
     .top-bar {
       position: fixed;
       top: 20px;
@@ -145,7 +142,6 @@
       box-shadow: none;
     }
 
-    /* Main stage */
     .stage {
       position: relative;
       z-index: 10;
@@ -168,7 +164,7 @@
       transition: opacity 0.6s ease;
     }
 
-    /* Breathing Orb / Portal */
+    /* Breathing Orb */
     .orb-wrap {
       position: relative;
       width: 170px;
@@ -178,6 +174,26 @@
       margin: 6px 0 34px;
       cursor: pointer;
       user-select: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .orb-wrap.ended {
+      cursor: default;
+    }
+
+    .orb-wrap.ended .orb {
+      animation: none;
+      transform: scale(1.04);
+      box-shadow:
+        0 0 65px rgba(206, 182, 255, 0.8),
+        0 0 130px rgba(124, 82, 214, 0.45),
+        inset 0 0 28px rgba(255, 255, 255, 0.75);
+    }
+
+    .orb-wrap.ended .orb-ring {
+      animation: none;
+      transform: scale(1.08);
+      opacity: 0.55;
     }
 
     .orb-ring {
@@ -207,14 +223,14 @@
       transition: transform 0.25s cubic-bezier(.22,1,.36,1), box-shadow 0.35s ease;
     }
 
-    .orb-wrap:hover .orb {
+    .orb-wrap:not(.ended):hover .orb {
       box-shadow:
         0 0 55px rgba(196, 168, 255, 0.72),
         0 0 110px rgba(124, 82, 214, 0.48),
         inset 0 0 26px rgba(255, 255, 255, 0.7);
     }
 
-    .orb-wrap:active .orb {
+    .orb-wrap:not(.ended):active .orb {
       transform: scale(0.92);
     }
 
@@ -228,7 +244,6 @@
       50% { transform: scale(1.12); opacity: 0.9; }
     }
 
-    /* Ripple on tap */
     .ripple {
       position: absolute;
       width: 118px;
@@ -244,7 +259,6 @@
       100% { transform: scale(2.6); opacity: 0; }
     }
 
-    /* Message typography */
     .message-box {
       max-width: 560px;
       min-height: 132px;
@@ -282,37 +296,49 @@
       color: var(--text-soft);
       font-weight: 300;
       margin: 0;
-      max-width: 440px;
+      max-width: 450px;
     }
 
-    /* Subtle tap hint */
-    .hint {
+    .actions {
       margin-top: 32px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .hint {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 20px;
+      padding: 10px 22px;
       border-radius: 999px;
       background: var(--glass);
       border: 1px solid var(--glass-border);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      color: rgba(242, 234, 255, 0.88);
+      color: rgba(242, 234, 255, 0.9);
       font-size: 13px;
       letter-spacing: 0.03em;
       cursor: pointer;
-      transition: transform 0.2s ease, background 0.25s ease;
+      transition: transform 0.2s ease, background 0.25s ease, opacity 0.35s ease;
     }
 
-    .hint:hover {
+    .hint:hover:not(:disabled) {
       background: rgba(255, 255, 255, 0.12);
     }
 
-    .hint:active {
+    .hint:active:not(:disabled) {
       transform: scale(0.96);
     }
 
-    /* Progress dots */
+    .hint:disabled {
+      cursor: default;
+      opacity: 0.55;
+      border-color: rgba(216, 200, 255, 0.22);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
     .dots {
       position: fixed;
       bottom: 26px;
@@ -337,7 +363,6 @@
       box-shadow: 0 0 12px rgba(216, 200, 255, 0.8);
     }
 
-    /* Floating sparkles on tap */
     .spark {
       position: fixed;
       width: 6px;
@@ -373,7 +398,7 @@
   </div>
 
   <main class="stage">
-    <div class="eyebrow" id="eyebrow">Untuk diriku hari ini</div>
+    <div class="eyebrow" id="eyebrow">Untuk Miranda</div>
 
     <div class="orb-wrap" id="orb" role="button" aria-label="Sentuh untuk pesan berikutnya">
       <div class="orb-ring"></div>
@@ -386,7 +411,9 @@
       <p class="subline" id="subline">Kamu tidak harus kuat setiap detik. Di sini, cukup berhenti sebentar dan rasakan tenang.</p>
     </div>
 
-    <button class="hint" id="nextBtn" type="button">Sentuh bola cahaya</button>
+    <div class="actions">
+      <button class="hint" id="nextBtn" type="button">Sentuh bola cahaya</button>
+    </div>
   </main>
 
   <div class="dots" id="dots"></div>
@@ -394,7 +421,7 @@
   <script>
     const moments = [
       {
-        eyebrow: "Untuk diriku hari ini",
+        eyebrow: "Untuk Miranda",
         headline: "Tarik napas <em>pelan dulu.</em>",
         subline: "Kamu tidak harus kuat setiap detik. Di sini, cukup berhenti sebentar dan rasakan tenang.",
         hint: "Sentuh bola cahaya"
@@ -412,20 +439,16 @@
         hint: "Dengarkan satu lagi"
       },
       {
-        eyebrow: "Tidak apa-apa",
-        headline: "Kamu boleh <em>istirahat.</em>",
-        subline: "Berhenti sejenak bukan berarti menyerah. Kamu cuma sedang mengisi ulang ruang di dalam diri.",
-        hint: "Buka pesan terakhir"
-      },
-      {
-        eyebrow: "Simpan baik-baik",
-        headline: "Hari ini, kamu <em>cukup.</em>",
-        subline: "Apa pun yang belum selesai hari ini, tidak mengurangi nilaimu. Terima kasih sudah bertahan sejauh ini.",
-        hint: "Ulangi dari awal"
+        eyebrow: "Penutup untuk hari ini",
+        headline: "Semangat ya, <em>Miranda.</em>",
+        subline: "Kamu udah berjuang dan bertahan sejauh ini kok hari ini. Cukup simpan tenaganya—halaman ini berhenti di sini.",
+        hint: "Selesai untuk hari ini",
+        isFinal: true
       }
     ];
 
     let current = 0;
+    let finished = false;
     let soundEnabled = true;
     let audioCtx = null;
     let masterGain = null;
@@ -441,7 +464,6 @@
     const soundToggle = document.getElementById("soundToggle");
     const soundLabel = document.getElementById("soundLabel");
 
-    // Build progress dots
     moments.forEach((_, i) => {
       const d = document.createElement("div");
       d.className = "dot" + (i === 0 ? " active" : "");
@@ -469,7 +491,7 @@
 
     function startSoftPad() {
       const ctx = audioCtx;
-      const freqs = [174.61, 220.0, 261.63]; // F3, A3, C4 warm calm chord
+      const freqs = [174.61, 220.0, 261.63];
       freqs.forEach((f, idx) => {
         const osc = ctx.createOscillator();
         const filter = ctx.createBiquadFilter();
@@ -482,7 +504,7 @@
         filter.frequency.value = 480;
 
         gain.gain.value = 0.0001;
-        gain.gain.exponentialRampToValueAtTime(0.032 - idx * 0.005, ctx.currentTime + 2.4);
+        gain.gain.exponentialRampToValueAtTime(0.03 - idx * 0.005, ctx.currentTime + 2.4);
 
         osc.connect(filter);
         filter.connect(gain);
@@ -491,7 +513,7 @@
       });
     }
 
-    function playChime(step) {
+    function playChime(step, isFinal = false) {
       if (!soundEnabled) return;
       const ctx = ensureAudio();
       if (!ctx) return;
@@ -500,13 +522,12 @@
         [392.0, 523.25, 659.25],
         [440.0, 523.25, 659.25],
         [349.23, 440.0, 523.25],
-        [392.0, 493.88, 587.33],
-        [523.25, 659.25, 783.99]
+        [523.25, 659.25, 783.99, 987.77]
       ];
       const notes = chords[step % chords.length];
 
       notes.forEach((freq, i) => {
-        const now = ctx.currentTime + i * 0.09;
+        const now = ctx.currentTime + i * (isFinal ? 0.14 : 0.09);
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
 
@@ -514,13 +535,13 @@
         osc.frequency.setValueAtTime(freq, now);
 
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.11, now + 0.035);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+        gain.gain.exponentialRampToValueAtTime(isFinal ? 0.13 : 0.11, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + (isFinal ? 2.4 : 1.6));
 
         osc.connect(gain);
         gain.connect(masterGain);
         osc.start(now);
-        osc.stop(now + 1.7);
+        osc.stop(now + (isFinal ? 2.5 : 1.7));
       });
     }
 
@@ -531,32 +552,37 @@
       setTimeout(() => r.remove(), 1150);
     }
 
-    function spawnSparks(x, y) {
-      for (let i = 0; i < 12; i++) {
+    function spawnSparks(x, y, count = 12) {
+      for (let i = 0; i < count; i++) {
         const s = document.createElement("div");
         s.className = "spark";
-        const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.35;
-        const dist = 60 + Math.random() * 90;
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+        const dist = 60 + Math.random() * 105;
         s.style.left = `${x}px`;
         s.style.top = `${y}px`;
         s.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
         s.style.setProperty("--ty", `${Math.sin(angle) * dist - 20}px`);
         document.body.appendChild(s);
-        setTimeout(() => s.remove(), 1200);
+        setTimeout(() => s.remove(), 1250);
       }
     }
 
     function advance(e) {
+      if (finished) return;
+
       ensureAudio();
       const rect = orb.getBoundingClientRect();
       const x = e && e.clientX ? e.clientX : rect.left + rect.width / 2;
       const y = e && e.clientY ? e.clientY : rect.top + rect.height / 2;
 
-      spawnRipple();
-      spawnSparks(x, y);
+      const nextIndex = current + 1;
+      const isFinalStep = nextIndex >= moments.length - 1;
 
-      current = (current + 1) % moments.length;
-      playChime(current);
+      spawnRipple();
+      spawnSparks(x, y, isFinalStep ? 22 : 12);
+
+      current = Math.min(nextIndex, moments.length - 1);
+      playChime(current, isFinalStep);
 
       messageBox.classList.add("out");
       setTimeout(() => {
@@ -565,9 +591,18 @@
         headlineEl.innerHTML = m.headline;
         sublineEl.textContent = m.subline;
         nextBtn.textContent = m.hint;
+
         document.querySelectorAll(".dot").forEach((d, idx) => {
           d.classList.toggle("active", idx === current);
         });
+
+        if (m.isFinal) {
+          finished = true;
+          orb.classList.add("ended");
+          orb.setAttribute("aria-disabled", "true");
+          nextBtn.disabled = true;
+        }
+
         messageBox.classList.remove("out");
       }, 320);
     }
@@ -584,11 +619,10 @@
       }
       if (soundEnabled) {
         ensureAudio();
-        playChime(current);
+        playChime(current, finished);
       }
     });
 
-    // Floating ambient stars/fireflies
     const canvas = document.getElementById("particles");
     const c = canvas.getContext("2d");
     let w, h, stars = [];
