@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Untuk Diriku Sendiri</title>
+  <style>
+    :root {
+      --bg-top: #f4f0fc;
+      --bg-bottom: #e7dff8;
+      --card: #ffffff;
+      --text: #352c4a;
+      --muted: #6f6587;
+      --accent: #7f66c4;
+      --accent-hover: #6c53b0;
+      --accent-soft: #efeaf9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+      color: var(--text);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 26px;
+      padding: 36px 28px;
+      box-shadow: 0 16px 44px rgba(85, 65, 140, 0.12);
+      text-align: center;
+      transition: transform 0.25s ease;
+    }
+
+    .card.pulse {
+      transform: scale(0.985);
+    }
+
+    .step {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 26px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button.primary {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.primary:active,
+    button.secondary:active {
+      transform: scale(0.98);
+    }
+
+    button.secondary {
+      border: 1px solid rgba(127, 102, 196, 0.35);
+      background: var(--accent-soft);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    button.secondary:hover {
+      background: #e5dcf7;
+    }
+
+    .hug-note {
+      margin-top: 16px;
+      min-height: 22px;
+      font-size: 14px;
+      color: var(--accent);
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .hug-note.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card">
+    <div class="step" id="stepLabel">Kartu 1 dari 4</div>
+    <h1 id="title">Tarik napas pelan dulu.</h1>
+    <p id="message">Kamu sudah melewati banyak hal sampai titik ini, bahkan saat rasanya tidak terlihat.</p>
+    <div class="actions">
+      <button class="primary" id="nextBtn" onclick="nextCard()">Lanjut baca</button>
+      <button class="secondary" onclick="sendHug()">Peluk diri sendiri</button>
+    </div>
+    <div class="hug-note" id="hugNote"></div>
+  </main>
+
+  <script>
+    const cards = [
+      {
+        title: "Tarik napas pelan dulu.",
+        message: "Kamu sudah melewati banyak hal sampai titik ini, bahkan saat rasanya tidak terlihat."
+      },
+      {
+        title: "Tidak harus sempurna hari ini.",
+        message: "Langkah kecil yang konsisten jauh lebih berharga daripada memaksakan diri sampai tumbang."
+      },
+      {
+        title: "Lelah itu manusiawi.",
+        message: "Istirahat sebentar bukan tanda menyerah—itu cara kamu menjaga tenaga untuk besok."
+      },
+      {
+        title: "Kamu cukup.",
+        message: "Apa pun hasilnya nanti, usahamu hari ini tetap layak dihargai. Simpan kalimat ini kalau perlu."
+      }
+    ];
+
+    const hugNotes = [
+      "Bahu kamu boleh turun sedikit sekarang.",
+      "Satu jeda kecil, lalu lanjut pelan-pelan.",
+      "Kamu sudah melakukan yang terbaik yang kamu bisa hari ini."
+    ];
+
+    let idx = 0;
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.55, volume = 0.08, delay = 0) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    function playNextSound() {
+      // Nada lembut naik tipis (kalimba-like)
+      const notes = [392.0, 440.0, 523.25, 587.33]; // G4, A4, C5, D5
+      playTone(notes[idx % notes.length], 0.6, 0.07, 0);
+    }
+
+    function playHugSound() {
+      // Akor hangat dua nada (C5 & E5)
+      playTone(523.25, 0.9, 0.055, 0);
+      playTone(659.25, 1.0, 0.05, 0.12);
+    }
+
+    function animateCard() {
+      const card = document.getElementById("card");
+      card.classList.add("pulse");
+      setTimeout(() => card.classList.remove("pulse"), 180);
+    }
+
+    function render() {
+      document.getElementById("stepLabel").textContent = `Kartu ${idx + 1} dari ${cards.length}`;
+      document.getElementById("title").textContent = cards[idx].title;
+      document.getElementById("message").textContent = cards[idx].message;
+      document.getElementById("nextBtn").textContent =
+        idx === cards.length - 1 ? "Ulangi dari awal" : "Lanjut baca";
+    }
+
+    function nextCard() {
+      idx = (idx + 1) % cards.length;
+      playNextSound();
+      animateCard();
+      render();
+    }
+
+    function sendHug() {
+      playHugSound();
+      animateCard();
+      const el = document.getElementById("hugNote");
+      el.classList.remove("show");
+      setTimeout(() => {
+        el.textContent = hugNotes[Math.floor(Math.random() * hugNotes.length)];
+        el.classList.add("show");
+      }, 60);
+    }
+  </script>
+</body>
+</html>
